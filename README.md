@@ -22,15 +22,6 @@
 
 ---
 
-## 🚀 Cara Membuka atau Menjalankan MVP
-
-1. Buka tautan prototipe interaktif melalui browser: **[Masukkan Tautan Google Stitch / Tautan MVP di sini]**
-2. Pilih daftar hewan ternak yang tersedia pada halaman utama (*Ternak Siap Kirim*).
-3. Klik tombol **"Lihat Detail Kandang"** atau kartu hewan untuk melihat spesifikasi bobot, usia, status bebas PMK, dan informasi peternak.
-
-> **Catatan:** Pastikan repositori ini dapat diakses oleh akun kolaborator **`sugacode`** untuk keperluan penilaian.
-
----
 
 ## ✅ Definition of Done (DoD) Tim
 
@@ -71,15 +62,3 @@ Pengujian dilakukan kepada minimal **3 pengguna di luar tim** tanpa diberikan ba
 * **Repositori GitHub:** https://github.com/salmamami/MVP_BakulKandang_Technopreneurship
 * **Link Prototype:** https://www.figma.com/proto/CEoLPSKj7CgHa04YgjVbSP/Untitled?node-id=2001-4&t=111GVgcYsP198le0-1&scaling=min-zoom&content-scaling=fixed&page-id=2001%3A3&starting-point-node-id=2001%3A4
 
-
----
-
-## 📸 Dokumentasi Alur Utama
-
-*(Pilih salah satu: cantumkan tautan rekaman layar alur utama atau tampilkan 3 tangkapan layar yang memperlihatkan alur utama aplikasi)*
-
-* **Rekaman Layar Alur Utama:** [Masukkan Tautan Google Drive / YouTube Unlisted jika memakai video]
-
-| 1. Halaman Katalog Ternak | 2. Spesifikasi & Sertifikasi Hewan | 3. Detail Kandang & Peternak |
-| :---: | :---: | :---: |
-| ![Halaman Katalog](assets/screenshot-1.png) | ![Spesifikasi Hewan](assets/screenshot-2.png) | ![Detail Kandang](assets/screenshot-3.png) |
