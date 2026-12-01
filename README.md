@@ -1,4 +1,4 @@
-# 🐄 Bakul Kandang
+# Bakul Kandang
 
 **Bakul Kandang** adalah platform katalog digital yang memudahkan pembeli mencari dan memesan hewan ternak siap kirim langsung dari peternak lokal terverifikasi dengan informasi bobot, usia, serta jaminan kesehatan yang transparan.
 
@@ -68,8 +68,9 @@ Pengujian dilakukan kepada minimal **3 pengguna di luar tim** tanpa diberikan ba
 
 ## 📋 Tautan Papan Kerja & Repositori
 
-* **Repositori GitHub:** [Masukkan Tautan Repositori GitHub Tim]
-* **Papan Kerja (Trello / Jira / Notion):** [Masukkan Tautan Papan Kerja Tim]
+* **Repositori GitHub:** https://github.com/salmamami/MVP_BakulKandang_Technopreneurship
+* **Link Prototype:** https://www.figma.com/proto/CEoLPSKj7CgHa04YgjVbSP/Untitled?node-id=2001-4&t=111GVgcYsP198le0-1&scaling=min-zoom&content-scaling=fixed&page-id=2001%3A3&starting-point-node-id=2001%3A4
+
 
 ---
 
