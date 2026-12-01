@@ -6,11 +6,11 @@
 
 ## 👥 Anggota Tim & Pembagian Kartu Sprint Backlog
 
-| No | Nama Anggota | NIM / NPM | Kartu yang Dikerjakan | Branch Git |
+| No | Nama Anggota | NPM | Kartu yang Dikerjakan | Branch Git |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | [Nama Anggota 1] | [NPM 1] | [Nama Kartu 1, misal: Katalog Daftar Ternak] | `fitur-[nama-kartu-1]` |
-| 2 | [Nama Anggota 2] | [NPM 2] | [Nama Kartu 2, misal: Detail Kandang & Spesifikasi Ternak] | `fitur-[nama-kartu-2]` |
-| 3 | [Nama Anggota 3] | [NPM 3] | [Nama Kartu 3, misal: Dokumentasi & Uji Pengguna] | `docs-[nama-kartu-3]` |
+| 1 | Salma Amirah Balqis | 2405040020 |  |  |
+| 2 | Ahmad Dwi Tama Saputra | 2405040030 |  |  |
+| 3 | Galih Hadyan Aryasatya | 2405040033 |  |  |
 
 ---
 
