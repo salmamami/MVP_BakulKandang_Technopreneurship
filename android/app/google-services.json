@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1026781845354",
+    "project_id": "bakulkandang-3840c",
+    "storage_bucket": "bakulkandang-3840c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1026781845354:android:50609818c515bc9c1e7713",
+        "android_client_info": {
+          "package_name": "com.teknokel2.bakulkandang"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnbTU_-rEO_Hi0hFrRFwdZAMZB3EMV6oM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
