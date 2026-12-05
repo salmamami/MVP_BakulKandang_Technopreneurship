@@ -11,7 +11,7 @@
 | No | Nama Anggota | NPM | Kartu yang Dikerjakan | Branch Git |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Salma Amirah Balqis | 2405040020 |  |  |
-| 2 | Ahmad Dwi Tama Saputra | 2405040030 |  | `app-bakul-kandang` |
+| 2 | Ahmad Dwi Tama Saputra | 2405040030 |  | 'app-bakul-kandang' |
 | 3 | Galih Hadyan Aryasatya | 2405040033 |  |  |
 
 ---
