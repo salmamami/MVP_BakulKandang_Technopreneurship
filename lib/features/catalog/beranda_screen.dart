@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bakul_kandang_app/core/auth/user_session.dart';
 import 'package:bakul_kandang_app/core/routes/app_routes.dart';
 import 'package:bakul_kandang_app/core/services/firestore_service.dart';
@@ -21,6 +23,10 @@ class _BerandaScreenState extends State<BerandaScreen> {
   String _sortOrder = 'nearest';
   final TextEditingController _searchController = TextEditingController();
   final FirestoreService _firestore = FirestoreService();
+  late Stream<QuerySnapshot> _listingsStream;
+  Timer? _loadingTimer;
+  bool _hasListingsSnapshot = false;
+  bool _loadingTimedOut = false;
 
   final List<String> _kategori = [
     'Semua',
@@ -31,9 +37,35 @@ class _BerandaScreenState extends State<BerandaScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _listingsStream = _firestore.getListings();
+    _startLoadingTimer();
+  }
+
+  @override
   void dispose() {
+    _loadingTimer?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _startLoadingTimer() {
+    _loadingTimer?.cancel();
+    _loadingTimer = Timer(const Duration(seconds: 15), () {
+      if (mounted && !_hasListingsSnapshot) {
+        setState(() => _loadingTimedOut = true);
+      }
+    });
+  }
+
+  void _retryListings() {
+    setState(() {
+      _hasListingsSnapshot = false;
+      _loadingTimedOut = false;
+      _listingsStream = _firestore.getListings();
+    });
+    _startLoadingTimer();
   }
 
   @override
@@ -246,11 +278,17 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         children: [
                           Row(
                             children: [
-                              Text('Utamakan ternak terverifikasi',
+                              Expanded(
+                                child: Text(
+                                  'Utamakan ternak terverifikasi',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
-                                      ?.copyWith(color: AppColors.primary)),
+                                      ?.copyWith(color: AppColors.primary),
+                                ),
+                              ),
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -259,7 +297,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                     color: AppColors.secondary
                                         .withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(6)),
-                                child: const Text('Resmi',
+                                child: const Text('Tips',
                                     style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -366,9 +404,21 @@ class _BerandaScreenState extends State<BerandaScreen> {
 
   Widget _buildListings() {
     return StreamBuilder<QuerySnapshot>(
-      stream: _firestore.getListings(),
+      stream: _listingsStream,
       builder: (context, snapshot) {
+        final waitingForServerSnapshot = snapshot.hasData &&
+            snapshot.data!.metadata.isFromCache &&
+            snapshot.data!.docs.isEmpty &&
+            !_hasListingsSnapshot;
+        if (snapshot.hasData &&
+            !waitingForServerSnapshot &&
+            !_hasListingsSnapshot) {
+          _hasListingsSnapshot = true;
+          _loadingTimedOut = false;
+          _loadingTimer?.cancel();
+        }
         if (snapshot.hasError) {
+          _loadingTimer?.cancel();
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -379,7 +429,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                   const SizedBox(height: 8),
                   const Text('Daftar ternak belum bisa dimuat.'),
                   TextButton(
-                    onPressed: () => setState(() {}),
+                    onPressed: _retryListings,
                     child: const Text('Coba lagi'),
                   ),
                 ],
@@ -387,8 +437,28 @@ class _BerandaScreenState extends State<BerandaScreen> {
             ),
           );
         }
-        if (snapshot.connectionState == ConnectionState.waiting &&
-            !snapshot.hasData) {
+        if (waitingForServerSnapshot ||
+            (snapshot.connectionState == ConnectionState.waiting &&
+                !snapshot.hasData)) {
+          if (_loadingTimedOut) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off, size: 40),
+                    const SizedBox(height: 8),
+                    const Text('Koneksi daftar ternak terlalu lama.'),
+                    TextButton(
+                      onPressed: _retryListings,
+                      child: const Text('Coba lagi'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           return const Center(child: CircularProgressIndicator());
         }
 
