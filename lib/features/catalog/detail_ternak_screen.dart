@@ -1,487 +1,289 @@
 import 'package:bakul_kandang_app/core/routes/app_routes.dart';
 import 'package:bakul_kandang_app/core/theme/app_theme.dart';
-import 'package:bakul_kandang_app/features/checkout/checkout_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class DetailTernakScreen extends StatelessWidget {
   const DetailTernakScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final args = ModalRoute.of(context)!.settings.arguments;
-    final data = args is Map ? args : <String, dynamic>{};
+    final arguments = ModalRoute.of(context)?.settings.arguments;
+    final data = arguments is Map
+        ? Map<String, dynamic>.from(arguments)
+        : <String, dynamic>{};
+    final nama = _value(data['nama'], 'Ternak');
+    final jenis = _value(data['jenis'], 'Jenis belum dicantumkan');
+    final harga = _price(data['harga']);
+    final image = _value(data['image'], '');
+    final peternak = _value(data['peternak'], 'Peternak belum dicantumkan');
+    final isVerified = data['verified'] == true;
+    final hasListing = data.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        title: const Text('Detail ternak'),
+        backgroundColor: AppColors.surface,
+      ),
       body: Column(
         children: [
-          // Hero image
-          Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: 280,
-                color: AppColors.surfaceContainerLow,
-                child: data['image'] != null && data['image'].toString().isNotEmpty
-                    ? Image.network(data['image'], fit: BoxFit.cover)
-                    : const Icon(Icons.image_not_supported, color: AppColors.outlineVariant, size: 60),
-              ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.9),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.verified, size: 12, color: Colors.white),
-                      SizedBox(width: 4),
-                      Text('Grade A Super', style: TextStyle(fontSize: 10, color: Colors.white)),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 12,
-                left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.tertiary.withOpacity(0.9),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text('Siap Qurban', style: TextStyle(fontSize: 10, color: Colors.white)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Lot & title
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
               children: [
-                Text('Lot #BK-2024-089', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.secondary)),
-                Row(
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: SizedBox(
+                    height: 240,
+                    width: double.infinity,
+                    child: image.isEmpty
+                        ? _imagePlaceholder()
+                        : image.startsWith('http')
+                            ? Image.network(
+                                image,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    _imagePlaceholder(),
+                              )
+                            : Image.asset(
+                                image,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    _imagePlaceholder(),
+                              ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    const Icon(Icons.schedule, size: 14, color: AppColors.primary),
-                    const SizedBox(width: 4),
-                    Text('Diperbarui 2 jam lalu', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.primary)),
+                    Chip(
+                      avatar: const Icon(Icons.pets, size: 16),
+                      label: Text(jenis),
+                    ),
+                    if (isVerified)
+                      const Chip(
+                        avatar: Icon(Icons.verified, size: 16),
+                        label: Text('Peternak terverifikasi'),
+                      ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(data['nama']?.toString() ?? 'Ternak', style: Theme.of(context).textTheme.headlineLarge),
-          ),
-
-          // Price card
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surfaceContainerLow, borderRadius: BorderRadius.circular(24)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Text(nama, style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Harga Transaksi Langsung'),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
-                        child: const Text('Nett di Kandang', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary)),
+                      Text('Harga ternak',
+                          style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        _formatPrice(harga),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineMedium
+                            ?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Konfirmasi biaya pengiriman langsung dengan peternak.',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Rp ${data['harga'] ?? 0}',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Guarantees
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _GuaranteeChip(icon: Icons.verified_user, label: 'Garansi Hidup', subtitle: 'Sampai tujuan aman', color: AppColors.primary),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _GuaranteeChip(icon: Icons.grass, label: 'Penitipan Gratis', subtitle: 'Hingga H-3 Idul Adha', color: AppColors.secondary),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Spesifikasi
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.tune, size: 20, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Text('Spesifikasi Ternak', style: Theme.of(context).textTheme.titleMedium),
-                  ],
-                ),
-                Text('Sertifikasi Fisik', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.onSurfaceVariant)),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                _SpecRow(icon: Icons.pets, label: 'Ras / Trah', value: 'PE Kaligesing', subtitle: 'Trah murni Purworejo'),
+                const SizedBox(height: 24),
+                Text('Informasi ternak',
+                    style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
-                _SpecRow(icon: Icons.event_available, label: 'Usia & Poel', value: '1,5 Thn (Poel 2)', subtitle: 'Sah syarat Qurban'),
-                const SizedBox(height: 8),
-                _SpecRow(icon: Icons.scale, label: 'Bobot Hidup', value: '48 kg', subtitle: 'Timbang digital'),
-                const SizedBox(height: 8),
-                _SpecRow(icon: Icons.straighten, label: 'Tinggi Gumba', value: '82 cm', subtitle: 'Postur tegap jangkung'),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Rekam medis
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.medical_services, size: 20, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Text('Rekam Medis & Kesehatan', style: Theme.of(context).textTheme.titleMedium),
-                  ],
+                _InfoRow(
+                  icon: Icons.scale,
+                  label: 'Bobot',
+                  value: _value(data['bobot'], 'Belum dicantumkan'),
                 ),
+                _InfoRow(
+                  icon: Icons.event,
+                  label: 'Usia',
+                  value: _value(data['usia'], 'Belum dicantumkan'),
+                ),
+                _InfoRow(
+                  icon: Icons.location_on_outlined,
+                  label: 'Jarak tercatat',
+                  value: _value(data['jarak'], 'Belum dicantumkan'),
+                ),
+                const SizedBox(height: 24),
+                Text('Peternak', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                  child: const Text('Resmi Teruji', style: TextStyle(fontSize: 10, color: AppColors.primary)),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surfaceContainerLowest, borderRadius: BorderRadius.circular(20)),
-              child: Column(
-                children: [
-                  Row(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.health_and_safety, color: Colors.white, size: 22),
+                      const CircleAvatar(
+                        backgroundColor: AppColors.primaryContainer,
+                        child: Icon(Icons.person, color: AppColors.primary),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Prima & Bebas PMK', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                            Text('Pemeriksaan Drh. Dinas Peternakan Kulon Progo', style: Theme.of(context).textTheme.bodySmall),
-                          ],
+                        child: Text(peternak,
+                            style: Theme.of(context).textTheme.titleMedium),
+                      ),
+                      if (isVerified)
+                        const Icon(Icons.verified, color: AppColors.primary),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text('Dokumen dan kesehatan',
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, color: AppColors.secondary),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Dokumen dan catatan kesehatan belum dicantumkan pada listing ini. Pastikan informasi tersebut dengan peternak sebelum bertransaksi.',
                         ),
                       ),
                     ],
                   ),
+                ),
+                if (!hasListing) ...[
                   const SizedBox(height: 16),
-                  _HealthItem(icon: Icons.check_circle, label: 'Vaksinasi Lengkap', detail: 'Vaksin PMK Dosis 2 lengkap, obat cacing terakhir 15 hari lalu.'),
-                  const SizedBox(height: 12),
-                  _HealthItem(icon: Icons.check_circle, label: 'Nafsu Makan & Pencernaan', detail: 'Makan hijauan (Gamal, Kaliandra, Odot). Rumen aktif sehat.'),
-                  const SizedBox(height: 12),
-                  _HealthItem(icon: Icons.check_circle, label: 'Pemeriksaan Fisik', detail: 'Telinga lemas, moncong cembung, kaki kokoh tanpa cacat.'),
+                  const Text(
+                    'Data listing tidak tersedia. Kembali ke beranda dan pilih ternak yang masih tampil.',
+                    textAlign: TextAlign.center,
+                  ),
                 ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // SKKH
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(onPressed: () {}, child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.description, size: 18), SizedBox(width: 8), Text('Lihat Surat SKKH')])),
-            ),
-          ),
-
-          // Profil peternak
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                const Icon(Icons.storefront, size: 20, color: AppColors.primary),
-                const SizedBox(width: 8),
-                Text('Profil Peternak & Kandang', style: Theme.of(context).textTheme.titleMedium),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+          SafeArea(
+            top: false,
             child: Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surfaceContainerLowest, borderRadius: BorderRadius.circular(20)),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(
+                  top: BorderSide(color: AppColors.outlineVariant),
+                ),
+              ),
               child: Row(
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(16)),
-                    child: const Icon(Icons.person, color: AppColors.primary, size: 28),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Text('H. Dedi Sutrisno', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.verified, size: 16, color: AppColors.primary),
-                          ],
-                        ),
-                        Text('Menoreh Farm Kalibawang, Kulon Progo', style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
-                              child: const Text('Super Breeder', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary)),
-                            ),
-                            const SizedBox(width: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.star, size: 14, color: AppColors.tertiary),
-                                const SizedBox(width: 4),
-                                Text('4.9 (128 Ulasan)', style: Theme.of(context).textTheme.bodySmall),
-                              ],
-                            ),
-                          ],
+                        Text('Harga',
+                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          _formatPrice(harga),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Trust stats
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.surfaceContainerLow, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _TrustStat(value: '99%', label: 'Sesuai Fisik'),
-                  _TrustStat(value: '< 15 Mnt', label: 'Balas Chat'),
-                  _TrustStat(value: '7.8 km', label: 'Dari Lokasi'),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Map
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Container(
-              height: 100,
-              decoration: BoxDecoration(color: AppColors.surfaceContainerLow, borderRadius: BorderRadius.circular(16)),
-              child: const Stack(
-                children: [
-                  Center(child: Icon(Icons.map, size: 40, color: AppColors.outlineVariant)),
-                  Positioned(
-                    bottom: 8,
-                    left: 8,
-                    right: 8,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.pin_drop, size: 16, color: AppColors.primary),
-                            SizedBox(width: 4),
-                            Text('Kandang Kaligesing Utama', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
-                          ],
-                        ),
-                        Text('Buka Peta', style: TextStyle(fontSize: 10, color: AppColors.primary, decoration: TextDecoration.underline)),
-                      ],
-                    ),
+                  FilledButton.icon(
+                    onPressed: hasListing
+                        ? () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.checkout,
+                              arguments: data,
+                            )
+                        : null,
+                    icon: const Icon(Icons.shopping_bag_outlined),
+                    label: const Text('Lanjut'),
                   ),
                 ],
               ),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // Beli Sekarang
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.checkout),
-                child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.shopping_bag, size: 20), SizedBox(width: 8), Text('Beli Sekarang')]),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-}
-
-class _GuaranteeChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final Color color;
-  const _GuaranteeChip({required this.icon, required this.label, required this.subtitle, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: AppColors.surfaceContainerLowest, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.outlineVariant)),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(color: color.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                Text(subtitle, style: const TextStyle(fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _imagePlaceholder() {
+    return const ColoredBox(
+      color: AppColors.surfaceContainerLow,
+      child: Center(
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          color: AppColors.outlineVariant,
+          size: 48,
+        ),
+      ),
+    );
+  }
+
+  String _value(dynamic value, String fallback) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? fallback : text;
+  }
+
+  int _price(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  String _formatPrice(int price) {
+    return NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    ).format(price);
+  }
 }
 
-class _SpecRow extends StatelessWidget {
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
   final IconData icon;
   final String label;
   final String value;
-  final String subtitle;
-  const _SpecRow({required this.icon, required this.label, required this.value, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: AppColors.surfaceContainerLowest, borderRadius: BorderRadius.circular(20)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 17, color: AppColors.secondary),
-              const SizedBox(width: 6),
-              Text(label, style: const TextStyle(fontSize: 11, color: AppColors.onSurfaceVariant)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(value, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-          Text(subtitle, style: const TextStyle(fontSize: 9, color: AppColors.onSurfaceVariant)),
-        ],
-      ),
-    );
-  }
-}
-
-class _HealthItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String detail;
-  const _HealthItem({required this.icon, required this.label, required this.detail});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 2),
-                Text(detail, style: const TextStyle(fontSize: 11, color: AppColors.onSurfaceVariant)),
-              ],
-            ),
-          ),
+          Icon(icon, size: 20, color: AppColors.secondary),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label)),
+          Text(value, style: Theme.of(context).textTheme.titleSmall),
         ],
       ),
-    );
-  }
-}
-
-class _TrustStat extends StatelessWidget {
-  final String value;
-  final String label;
-  const _TrustStat({required this.value, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(value, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.primary)),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 9, color: AppColors.onSurfaceVariant)),
-      ],
     );
   }
 }
