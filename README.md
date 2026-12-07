@@ -1,64 +1,77 @@
 # Bakul Kandang
 
-**Bakul Kandang** adalah platform katalog digital yang memudahkan pembeli mencari dan memesan hewan ternak siap kirim langsung dari peternak lokal terverifikasi dengan informasi bobot, usia, serta jaminan kesehatan yang transparan.
+Bakul Kandang adalah aplikasi Flutter yang membantu calon pembeli mencari ternak, melihat informasi listing, dan merencanakan serah terima.
 
----
+## Anggota Tim dan Kartu Sprint Backlog
 
-## 👥 Anggota Tim & Pembagian Kartu Sprint Backlog
+| Nama Anggota | Kartu Sprint Backlog | Branch Git |
+| --- | --- | --- |
+| Salma Amirah Balqis | Katalog, pencarian, dan detail ternak | `feat/salma` |
+| Ahmad Dwi Tama Saputra | Checkout, rencana serah terima, dan dokumentasi uji | `feat/tama` |
+| Galih Hadyan Aryasatya | Belum ditentukan | Belum ditentukan |
 
-| No | Nama Anggota | NPM | Kartu yang Dikerjakan | Branch Git |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Salma Amirah Balqis | 2405040020 |  |  |
-| 2 | Ahmad Dwi Tama Saputra | 2405040030 |  |  |
-| 3 | Galih Hadyan Aryasatya | 2405040033 |  |  |
+## Bentuk MVP dan Asumsi Produk
 
----
+- **Asumsi paling berisiko:** Calon pembeli tertarik mencari dan memesan ternak jika informasi utama pada listing—seperti harga, bobot, usia, profil peternak, dan status verifikasi—jelas dan transparan.
+- **Bentuk MVP:** MVP fungsional satu alur utama, dari mencari ternak dan melihat detail sampai merencanakan serah terima dan melihat estimasi DP.
+- **Alasan:** Alur ini memungkinkan tim menguji pengalaman pencarian dan perencanaan serah terima secara langsung, bukan hanya melalui prototipe klik statis.
 
-## 🎯 Asumsi Paling Berisiko & Bentuk MVP
+## Alur Aplikasi Saat Ini
 
-* **Asumsi Paling Berisiko:** Pembeli mau memilih dan memesan hewan ternak secara daring jika disajikan informasi bobot hidup, usia gigi, status vaksinasi/bebas PMK, serta profil kandang yang transparan.
-* **Bentuk MVP yang Dipilih:** Prototipe klik (*Clickable Prototype*) berbasis Google Stitch.
-* **Alasan Pemilihan:** Tim memilih bentuk prototipe klik karena paling cepat dan hemat biaya untuk memvalidasi apakah kelengkapan informasi ternak dan sertifikasi kandang pada katalog sudah cukup meyakinkan calon pembeli, tanpa perlu membangun sistem transaksi pembayaran dan logistik pengiriman terlebih dahulu.
+### Pembeli — Alur Utama MVP
 
----
+1. Membuka aplikasi sebagai tamu atau masuk/mendaftar sebagai pembeli.
+2. Mencari, memfilter, dan mengurutkan ternak di beranda.
+3. Membuka detail untuk melihat informasi ternak dan peternak.
+4. Memilih metode serah terima (diantar atau jemput), lalu mengatur alamat jika diantar dan memilih jadwal.
+5. Melihat ringkasan harga dan estimasi DP. Pembayaran belum tersedia dan pesanan belum dibuat.
 
+### Peternak — Fitur yang Tersedia
 
-## ✅ Definition of Done (DoD) Tim
+- Masuk dengan akun yang sudah memiliki peran peternak, lalu melihat dashboard dan listing miliknya.
+- Pendaftaran peternak mandiri, tambah/ubah listing, pengelolaan pesanan, dan konfirmasi transaksi belum tersedia.
 
-Sebuah kartu *Sprint Backlog* baru dinyatakan **Done** dan boleh dipindahkan ke kolom *Done* apabila memenuhi seluruh kriteria berikut:
+## Cara Menjalankan MVP
 
-- [ ] Pekerjaan dikerjakan pada *branch* terpisah sesuai kartu masing-masing.
-- [ ] Riwayat *commit* rapi, bertahap, dan mencantumkan deskripsi perubahan beserta nama kartu.
-- [ ] Tidak terdapat *API key*, kata sandi, *token*, maupun data pribadi di dalam file maupun riwayat *commit*.
-- [ ] Sudah membuka *Pull Request* ke `main` dan mendapat minimal 1 komentar *review* dari anggota tim lain.
-- [ ] Alur utama berjalan baik saat dibuka di perangkat atau *browser* berbeda.
+Pastikan Flutter SDK dan Google Chrome sudah tersedia. Dari folder proyek, jalankan:
 
----
+```bash
+flutter pub get
+flutter run -d chrome
+```
 
-## 🧪 Tabel Catatan Uji Pengguna
+Tautan MVP jika sudah diterbitkan: **[isi tautan di sini]**
 
-Pengujian dilakukan kepada minimal **3 pengguna di luar tim** tanpa diberikan bantuan selama mencoba tugas yang diberikan:
+## Definition of Done (DoD) Tim
+
+Sebuah kartu dinyatakan **Done** setelah:
+
+- Kriteria penerimaan kartu terpenuhi dan perubahan berjalan tanpa error pada alur yang dikerjakan.
+- Perubahan dibuat di branch anggota yang mengerjakan kartu, dengan commit kecil dan pesan yang jelas.
+- Pull Request ke `main` mendapat minimal satu komentar review dari anggota lain sebelum digabung.
+- Tidak ada kredensial rahasia atau data pribadi di dalam file maupun riwayat commit.
+- Alur utama sudah dicoba di perangkat atau browser lain.
+
+## Catatan Uji Pengguna
+
+Uji dengan sedikitnya tiga orang di luar tim. Berikan tugas tanpa membantu pengguna, lalu catat hasil dan hambatan yang terlihat.
 
 | Pengguna | Tugas | Berhasil? | Hambatan yang Terlihat | Perbaikan yang Direncanakan |
-| :--- | :--- | :--- | :--- | :--- |
-| **P1** ([Inisial/Nama]) | Cari satu ternak siap kirim dan cek detail kandangnya | Ya / Tidak | [Catat bagian di mana pengguna ragu/bingung] | [Catat rencana perbaikan UI/alur] |
-| **P2** ([Inisial/Nama]) | Cari satu ternak siap kirim dan cek detail kandangnya | Ya / Tidak | [Catat bagian di mana pengguna ragu/bingung] | [Catat rencana perbaikan UI/alur] |
-| **P3** ([Inisial/Nama]) | Cari satu ternak siap kirim dan cek detail kandangnya | Ya / Tidak | [Catat bagian di mana pengguna ragu/bingung] | [Catat rencana perbaikan UI/alur] |
+| --- | --- | --- | --- | --- |
+| P1 | Cari ternak, buka detail, lalu pilih cara dan jadwal serah terima | [Ya/Tidak] | [Isi setelah uji] | [Isi setelah uji] |
+| P2 | Cari ternak, buka detail, lalu pilih cara dan jadwal serah terima | [Ya/Tidak] | [Isi setelah uji] | [Isi setelah uji] |
+| P3 | Cari ternak, buka detail, lalu pilih cara dan jadwal serah terima | [Ya/Tidak] | [Isi setelah uji] | [Isi setelah uji] |
 
----
+## Hal yang Sengaja Belum Dibuat
 
-## 🚧 Hal yang Sengaja Belum Dibuat & Alasannya
+| Fitur | Alasan |
+| --- | --- |
+| Unggah dan verifikasi dokumen kesehatan ternak | Sprint ini berfokus pada pencarian ternak dan rencana serah terima. |
+| Pembayaran otomatis dan transaksi penuh | Halaman estimasi DP belum memproses pembayaran atau membuat pesanan baru. |
+| Pendaftaran peternak dan manajemen listing | Akun peternak saat ini hanya dapat melihat dashboard dan listing yang tersedia. |
 
-| Fitur / Bagian | Alasan Belum Dibuat pada Tahap MVP |
-| :--- | :--- |
-| **Integrasi Pembayaran Online (*Payment Gateway*)** | Fokus MVP saat ini adalah menguji minat dan kepercayaan pembeli terhadap katalog ternak, bukan memproses transaksi finansial. |
-| **Pelacakan Armada Kirim *Real-Time*** | Membutuhkan integrasi GPS dan sistem mitra logistik yang kompleks serta di luar cakupan pengujian asumsi utama minggu ini. |
-| **Sistem Login & Manajemen Stok Peternak** | Data katalog sementara menggunakan data sampel terkurasi agar tim dapat berfokus pada validasi alur utama pembeli. |
+## Tautan Proyek dan Dokumentasi
 
----
-
-## 📋 Tautan Papan Kerja & Repositori
-
-* **Repositori GitHub:** https://github.com/salmamami/MVP_BakulKandang_Technopreneurship
-* **Link Prototype:** https://www.figma.com/proto/CEoLPSKj7CgHa04YgjVbSP/Untitled?node-id=2001-4&t=111GVgcYsP198le0-1&scaling=min-zoom&content-scaling=fixed&page-id=2001%3A3&starting-point-node-id=2001%3A4
-
+- **Repositori GitHub:** [MVP_BakulKandang_Technopreneurship](https://github.com/salmamami/MVP_BakulKandang_Technopreneurship)
+- **Papan kerja:** [Papan Sprint Bakul Kandang](https://app.notion.com/p/Papan-Sprint-42f5f225a95480e6a22aeab4641780c3?source=copy_link)
+- **Dokumentasi visual:** Belum dilampirkan. Tambahkan rekaman layar atau tiga tangkapan layar alur utama (Beranda, Detail Ternak, dan Checkout) setelah tersedia.
