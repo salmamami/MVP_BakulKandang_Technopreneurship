@@ -359,7 +359,11 @@ class DetailTernakScreen extends StatelessWidget {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.checkout),
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.checkout,
+                  arguments: data,
+                ),
                 child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.shopping_bag, size: 20), SizedBox(width: 8), Text('Beli Sekarang')]),
               ),
             ),

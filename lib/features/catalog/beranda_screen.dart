@@ -445,7 +445,22 @@ class _TernakCard extends StatelessWidget {
                   width: double.infinity,
                   height: 40,
                   child: OutlinedButton(
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.detail, arguments: id),
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.detail,
+                      arguments: {
+                        'id': id,
+                        'nama': nama,
+                        'jenis': jenis,
+                        'harga': harga,
+                        'bobot': bobot,
+                        'usia': usia,
+                        'peternak': peternak,
+                        'jarak': jarak,
+                        'image': image,
+                        'verified': verified,
+                      },
+                    ),
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary, side: const BorderSide(color: AppColors.primary)),
                     child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.storefront, size: 18), SizedBox(width: 6), Text('Lihat Detail')]),
                   ),
