@@ -37,8 +37,15 @@ Pastikan Flutter SDK dan Google Chrome sudah tersedia. Dari folder proyek, jalan
 
 ```bash
 flutter pub get
-flutter run -d chrome
 ```
+
+Salin `firebase_config.example.json` menjadi `firebase_config.json`, isi konfigurasi Firebase dari pengelola proyek, lalu jalankan:
+
+```bash
+flutter run -d chrome --dart-define-from-file=firebase_config.json
+```
+
+`firebase_config.json` diabaikan Git dan tidak boleh diunggah ke repositori.
 
 Tautan MVP jika sudah diterbitkan: **[isi tautan di sini]**
 
