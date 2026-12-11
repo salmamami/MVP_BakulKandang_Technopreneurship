@@ -49,3 +49,4 @@ app.*.map.json
 
 # Local Firebase configuration passed through --dart-define-from-file
 /firebase_config.json
+/android/app/google-services.json
