@@ -2,6 +2,7 @@ import 'package:bakul_kandang_app/core/routes/app_routes.dart';
 import 'package:bakul_kandang_app/core/theme/app_theme.dart';
 import 'package:bakul_kandang_app/features/checkout/checkout_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class DetailTernakScreen extends StatelessWidget {
   const DetailTernakScreen({super.key});
@@ -10,10 +11,11 @@ class DetailTernakScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments;
     final data = args is Map ? args : <String, dynamic>{};
+    final rupiah = NumberFormat.decimalPattern('id');
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: Column(
+      body: ListView(
         children: [
           // Hero image
           Stack(
@@ -23,7 +25,11 @@ class DetailTernakScreen extends StatelessWidget {
                 height: 280,
                 color: AppColors.surfaceContainerLow,
                 child: data['image'] != null && data['image'].toString().isNotEmpty
-                    ? Image.network(data['image'], fit: BoxFit.cover)
+                    ? data['image'].toString().startsWith('http')
+                        ? Image.network(data['image'], fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, color: AppColors.outlineVariant, size: 60))
+                        : Image.asset(data['image'], fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, color: AppColors.outlineVariant, size: 60))
                     : const Icon(Icons.image_not_supported, color: AppColors.outlineVariant, size: 60),
               ),
               Positioned(
@@ -64,11 +70,14 @@ class DetailTernakScreen extends StatelessWidget {
           // Lot & title
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
                 Text('Lot #BK-2024-089', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.secondary)),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.schedule, size: 14, color: AppColors.primary),
                     const SizedBox(width: 4),
@@ -92,8 +101,11 @@ class DetailTernakScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
                       const Text('Harga Transaksi Langsung'),
                       Container(
@@ -105,7 +117,7 @@ class DetailTernakScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Rp ${data['harga'] ?? 0}',
+                    'Rp ${rupiah.format(int.tryParse(data['harga']?.toString() ?? '') ?? 0)}',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -134,8 +146,8 @@ class DetailTernakScreen extends StatelessWidget {
           // Spesifikasi
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -152,13 +164,13 @@ class DetailTernakScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                _SpecRow(icon: Icons.pets, label: 'Ras / Trah', value: 'PE Kaligesing', subtitle: 'Trah murni Purworejo'),
+                _SpecRow(icon: Icons.pets, label: 'Ras / Trah', value: data['jenis']?.toString() ?? '-', subtitle: 'Ternak terverifikasi'),
                 const SizedBox(height: 8),
-                _SpecRow(icon: Icons.event_available, label: 'Usia & Poel', value: '1,5 Thn (Poel 2)', subtitle: 'Sah syarat Qurban'),
+                _SpecRow(icon: Icons.event_available, label: 'Usia & Poel', value: data['usia']?.toString() ?? '-', subtitle: 'Sah syarat Qurban'),
                 const SizedBox(height: 8),
-                _SpecRow(icon: Icons.scale, label: 'Bobot Hidup', value: '48 kg', subtitle: 'Timbang digital'),
+                _SpecRow(icon: Icons.scale, label: 'Bobot Hidup', value: data['bobot']?.toString() ?? '-', subtitle: 'Timbang digital'),
                 const SizedBox(height: 8),
-                _SpecRow(icon: Icons.straighten, label: 'Tinggi Gumba', value: '82 cm', subtitle: 'Postur tegap jangkung'),
+                _SpecRow(icon: Icons.storefront, label: 'Peternak', value: data['peternak']?.toString() ?? '-', subtitle: '📍 ${data['jarak'] ?? '-'} dari lokasimu'),
               ],
             ),
           ),
@@ -168,16 +180,17 @@ class DetailTernakScreen extends StatelessWidget {
           // Rekam medis
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     const Icon(Icons.medical_services, size: 20, color: AppColors.primary),
                     const SizedBox(width: 8),
-                    Text('Rekam Medis & Kesehatan', style: Theme.of(context).textTheme.titleMedium),
+                    Expanded(child: Text('Rekam Medis & Kesehatan', style: Theme.of(context).textTheme.titleMedium)),
                   ],
                 ),
+                const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
@@ -230,7 +243,10 @@ class DetailTernakScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: SizedBox(
               width: double.infinity,
-              child: OutlinedButton(onPressed: () {}, child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.description, size: 18), SizedBox(width: 8), Text('Lihat Surat SKKH')])),
+              child: OutlinedButton(
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('SKKH: vaksin PMK dosis 2 lengkap, diperiksa Dinas Peternakan Kulon Progo'))),
+                child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.description, size: 18), SizedBox(width: 8), Text('Lihat Surat SKKH')]),
+              ),
             ),
           ),
 
@@ -272,15 +288,18 @@ class DetailTernakScreen extends StatelessWidget {
                         ),
                         Text('Menoreh Farm Kalibawang, Kulon Progo', style: Theme.of(context).textTheme.bodySmall),
                         const SizedBox(height: 8),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
                               child: const Text('Super Breeder', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary)),
                             ),
-                            const SizedBox(width: 8),
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Icons.star, size: 14, color: AppColors.tertiary),
                                 const SizedBox(width: 4),
@@ -324,24 +343,22 @@ class DetailTernakScreen extends StatelessWidget {
             child: Container(
               height: 100,
               decoration: BoxDecoration(color: AppColors.surfaceContainerLow, borderRadius: BorderRadius.circular(16)),
-              child: const Stack(
+              child: Stack(
                 children: [
-                  Center(child: Icon(Icons.map, size: 40, color: AppColors.outlineVariant)),
+                  const Center(child: Icon(Icons.map, size: 40, color: AppColors.outlineVariant)),
                   Positioned(
                     bottom: 8,
                     left: 8,
                     right: 8,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Icon(Icons.pin_drop, size: 16, color: AppColors.primary),
-                            SizedBox(width: 4),
-                            Text('Kandang Kaligesing Utama', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
-                          ],
+                        const Icon(Icons.pin_drop, size: 16, color: AppColors.primary),
+                        const SizedBox(width: 4),
+                        const Expanded(child: Text('Kandang Kaligesing Utama', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis)),
+                        TextButton(
+                          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kandang Menoreh Farm, Kalibawang, Kulon Progo'))),
+                          child: const Text('Buka Peta'),
                         ),
-                        Text('Buka Peta', style: TextStyle(fontSize: 10, color: AppColors.primary, decoration: TextDecoration.underline)),
                       ],
                     ),
                   ),

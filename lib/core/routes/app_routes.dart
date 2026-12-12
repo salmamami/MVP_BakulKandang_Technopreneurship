@@ -11,4 +11,5 @@ class AppRoutes {
   static const String pesanan = '/pesanan';
   static const String chat = '/chat';
   static const String akun = '/akun';
+  static const String admin = '/admin';
 }

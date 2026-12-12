@@ -1,8 +1,34 @@
 import 'package:bakul_kandang_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController _controller = TextEditingController();
+  final List<({String pesan, String waktu})> _terkirim = [];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _kirim() {
+    final teks = _controller.text.trim();
+    if (teks.isEmpty) return;
+    final now = TimeOfDay.now();
+    final waktu =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    setState(() {
+      _terkirim.insert(0, (pesan: teks, waktu: waktu));
+      _controller.clear();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +67,16 @@ class ChatScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
+                for (final m in _terkirim) ...[
+                  _ChatItem(
+                    nama: 'Anda',
+                    pesan: m.pesan,
+                    waktu: m.waktu,
+                    avatar: 'AK',
+                    unread: 0,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 _ChatItem(
                   nama: 'Pak Joko Santoso',
                   pesan: 'Ternak sudah siap diambil sesuai jadwal.',
@@ -79,6 +115,9 @@ class ChatScreen extends StatelessWidget {
           children: [
             Expanded(
               child: TextField(
+                controller: _controller,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _kirim(),
                 decoration: InputDecoration(
                   hintText: 'Ketik pesan...',
                   prefixIcon: const Icon(Icons.emoji_emotions, size: 20),
@@ -94,14 +133,17 @@ class ChatScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
+            GestureDetector(
+              onTap: _kirim,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.send, color: Colors.white, size: 20),
               ),
-              child: const Icon(Icons.send, color: Colors.white, size: 20),
             ),
           ],
         ),
@@ -141,7 +183,7 @@ class _ChatItem extends StatelessWidget {
             ),
         ],
       ),
-      onTap: () {},
+      onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan))),
     );
   }
 }

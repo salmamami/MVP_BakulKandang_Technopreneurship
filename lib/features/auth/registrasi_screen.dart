@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bakul_kandang_app/core/auth/auth_service.dart';
 import 'package:bakul_kandang_app/core/auth/user_session.dart';
 import 'package:bakul_kandang_app/core/routes/app_routes.dart';
@@ -24,69 +26,98 @@ class _RegistrasiScreenState extends State<RegistrasiScreen> {
   final AuthService _authService = AuthService();
 
   Future<void> _daftar() async {
-    final email = _emailController.text.trim();
+    final input = _emailController.text.trim();
     final password = _passwordController.text.trim();
-    if (email.isEmpty || password.isEmpty) return;
+    final email = AuthService.normalizeEmail(input);
+    if (input.isEmpty || password.isEmpty) {
+      _showPesan('Email dan kata sandi harus diisi', error: true);
+      return;
+    }
     if (_selectedRole == 'penjual') {
       if (_nomorController.text.isEmpty ||
           _lokasiController.text.isEmpty ||
           !_ktpUploaded ||
           !_peternakanUploaded) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Lengkapi semua data penjual: nomor, KTP, foto peternakan, lokasi'),
-          ),
-        );
+        _showPesan('Lengkapi semua data penjual: nomor, KTP, foto peternakan, lokasi', error: true);
         return;
       }
     }
     setState(() => _isLoading = true);
     try {
-      final userCredential = await _authService.register(email, password);
+      final userCredential = await _authService
+          .register(email, password)
+          .timeout(const Duration(seconds: 20));
       if (!mounted) return;
-      // Simpan data pengguna ke Firestore
-      await _authService.saveUserData(
-        uid: userCredential.user!.uid,
-        email: email,
-        role: _selectedRole,
-        nomorHp: _nomorController.text.trim(),
-        lokasiPeternakan: _lokasiController.text.trim(),
-        ktpUploaded: _ktpUploaded,
-        peternakanUploaded: _peternakanUploaded,
-      );
-      UserSession.login(role: _selectedRole, email: email);
+
+      var profilTersimpan = true;
+      try {
+        await _authService
+            .saveUserData(
+              uid: userCredential.user!.uid,
+              email: email,
+              role: _selectedRole,
+              nomorHp: _nomorController.text.trim(),
+              lokasiPeternakan: _lokasiController.text.trim(),
+              ktpUploaded: _ktpUploaded,
+              peternakanUploaded: _peternakanUploaded,
+            )
+            .timeout(const Duration(seconds: 5));
+      } catch (e) {
+        profilTersimpan = false;
+        debugPrint('Gagal simpan profil: $e');
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _selectedRole == 'penjual'
-                ? 'Akun penjual berhasil dibuat. Email: $email, Password default: admin1234'
-                : 'Akun pembeli berhasil dibuat',
-          ),
-        ),
+
+      UserSession.login(role: _selectedRole, email: email, userId: userCredential.user?.uid);
+      _showPesan(
+        profilTersimpan
+            ? (_selectedRole == 'penjual'
+                ? 'Akun penjual berhasil dibuat'
+                : 'Akun pembeli berhasil dibuat')
+            : 'Akun berhasil dibuat. Profil belum tersimpan karena Firestore belum aktif.',
+        warning: !profilTersimpan,
       );
       Navigator.pushReplacementNamed(context, AppRoutes.login);
+    } on TimeoutException {
+      _showPesan('Daftar timeout. Cek koneksi lalu coba lagi.', error: true);
     } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-      String message = 'Daftar gagal';
+      String message;
       if (e.code == 'email-already-in-use') {
         message = 'Email sudah terdaftar';
       } else if (e.code == 'weak-password') {
         message = 'Kata sandi terlalu lemah';
       } else if (e.code == 'invalid-email') {
         message = 'Email tidak valid';
+      } else if (e.code == 'configuration-not-found' ||
+          e.code == 'operation-not-allowed') {
+        message = 'Email/Password belum aktif di Firebase Console';
+      } else if (e.code == 'network-request-failed') {
+        message = 'Koneksi internet bermasalah';
+      } else if (e.code == 'too-many-requests') {
+        message = 'Terlalu banyak percobaan, coba lagi nanti';
+      } else {
+        message = 'Daftar gagal (${e.code})';
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.red),
-      );
+      _showPesan(message, error: true);
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Daftar gagal: $e'), backgroundColor: Colors.red),
-      );
+      _showPesan('Daftar gagal: $e', error: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showPesan(String message, {bool error = false, bool warning = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error
+            ? Colors.red
+            : warning
+                ? Colors.orange
+                : null,
+      ),
+    );
   }
 
   List<Widget> _buildPenjualFields() {
@@ -101,35 +132,37 @@ class _RegistrasiScreenState extends State<RegistrasiScreen> {
           hintText: 'Contoh: 08123456789',
         ),
       ),
-      const SizedBox(height: 16),
-      TextField(
-        controller: _lokasiController,
-        decoration: const InputDecoration(
-          labelText: 'Lokasi Peternakan',
-          prefixIcon: Icon(Icons.location_on),
-          hintText: 'Contoh: Kalibawang, Kulon Progo',
+      if (_selectedRole == 'penjual') ...[
+        const SizedBox(height: 16),
+        TextField(
+          controller: _lokasiController,
+          decoration: const InputDecoration(
+            labelText: 'Lokasi Peternakan',
+            prefixIcon: Icon(Icons.location_on),
+            hintText: 'Contoh: Kalibawang, Kulon Progo',
+          ),
         ),
-      ),
-      const SizedBox(height: 16),
-      Row(
-        children: [
-          Expanded(
-            child: _UploadBox(
-              label: 'Foto KTP',
-              uploaded: _ktpUploaded,
-              onTap: () => setState(() => _ktpUploaded = !_ktpUploaded),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _UploadBox(
+                label: 'Foto KTP',
+                uploaded: _ktpUploaded,
+                onTap: () => setState(() => _ktpUploaded = !_ktpUploaded),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _UploadBox(
-              label: 'Foto Peternakan',
-              uploaded: _peternakanUploaded,
-              onTap: () => setState(() => _peternakanUploaded = !_peternakanUploaded),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _UploadBox(
+                label: 'Foto Peternakan',
+                uploaded: _peternakanUploaded,
+                onTap: () => setState(() => _peternakanUploaded = !_peternakanUploaded),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
       const SizedBox(height: 16),
       Container(
         padding: const EdgeInsets.all(12),
@@ -143,7 +176,7 @@ class _RegistrasiScreenState extends State<RegistrasiScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Email aplikasi akan dibuat otomatis sebagai ${_emailController.text.split('@').first}@bakul.com',
+                'Email tanpa @ otomatis memakai @bakul.com',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.primary),
               ),
             ),
@@ -250,7 +283,7 @@ class _RegistrasiScreenState extends State<RegistrasiScreen> {
               decoration: const InputDecoration(
                 labelText: 'Email',
                 prefixIcon: Icon(Icons.email),
-                hintText: 'Masukkan email Anda',
+                hintText: 'Username atau email',
               ),
             ),
             const SizedBox(height: 16),

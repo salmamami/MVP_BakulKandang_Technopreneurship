@@ -1,6 +1,10 @@
 import 'package:bakul_kandang_app/core/routes/app_routes.dart';
 import 'package:bakul_kandang_app/core/theme/app_theme.dart';
+import 'package:bakul_kandang_app/core/auth/user_session.dart';
+import 'package:bakul_kandang_app/core/services/firestore_service.dart';
 import 'package:flutter/material.dart';
+import 'listing_form_screen.dart';
+import 'farmer_orders_screen.dart';
 
 class DashboardPeternakScreen extends StatefulWidget {
   const DashboardPeternakScreen({super.key});
@@ -11,6 +15,7 @@ class DashboardPeternakScreen extends StatefulWidget {
 
 class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
   int _currentIndex = 0;
+  final FirestoreService _firestore = FirestoreService();
 
   @override
   Widget build(BuildContext context) {
@@ -54,23 +59,15 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.circle, size: 8, color: AppColors.primary),
-                        SizedBox(width: 6),
-                        Text('Buka', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                      ],
-                    ),
+                    child: const Text('Buka', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: AppColors.surfaceContainer, borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.notifications, color: AppColors.onSurface, size: 22),
+                  IconButton(
+                    icon: const Icon(Icons.notifications, color: AppColors.onSurface, size: 22),
+                    onPressed: () => _info(context, 'Belum ada notifikasi baru'),
                   ),
                 ],
               ),
@@ -128,9 +125,9 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                             width: double.infinity,
                             height: 52,
                             child: ElevatedButton(
-                              onPressed: () {},
+                              onPressed: () => Navigator.pushNamed(context, AppRoutes.scanVoucher),
                               style: ElevatedButton.styleFrom(backgroundColor: AppColors.surfaceContainerLowest, foregroundColor: AppColors.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                              child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.photo_camera, size: 22), SizedBox(width: 8), Text('Buka Kamera & Scan Sekarang')]),
+                              child: const Text('Buka Kamera & Scan Sekarang'),
                             ),
                           ),
                         ],
@@ -147,45 +144,31 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
-                                    child: const Icon(Icons.payments, size: 18, color: AppColors.secondary),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text('Saldo Hasil Penjualan', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                                ],
+                              Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
+                                child: const Icon(Icons.payments, size: 18, color: AppColors.secondary),
                               ),
-                              TextButton(onPressed: () {}, child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Riwayat'), Icon(Icons.chevron_right, size: 16)])),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text('Saldo Hasil Penjualan', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis)),
+                              TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FarmerOrdersScreen())), child: const Text('Riwayat')),
                             ],
                           ),
                           const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Text('Rp 18.450.000', style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                              const SizedBox(width: 8),
-                              Text('/ Rek. BRI', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.onSurfaceVariant)),
-                            ],
-                          ),
+                          Text('Rp 18.450.000', style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                          Text('Rekening BRI', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.onSurfaceVariant)),
                           const SizedBox(height: 8),
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(color: AppColors.surfaceContainerLow, borderRadius: BorderRadius.circular(12)),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    const Icon(Icons.lock, size: 16, color: AppColors.secondary),
-                                    const SizedBox(width: 8),
-                                    Text('Tertahan di Escrow (3 Transaksi):', style: Theme.of(context).textTheme.bodySmall),
-                                  ],
-                                ),
+                                const Icon(Icons.lock, size: 16, color: AppColors.secondary),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text('Tertahan di Escrow (3 Transaksi)', style: Theme.of(context).textTheme.bodySmall)),
+                                const SizedBox(width: 8),
                                 Text('Rp 7.407.000', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                               ],
                             ),
@@ -195,8 +178,8 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                             width: double.infinity,
                             height: 48,
                             child: ElevatedButton(
-                              onPressed: () {},
-                              child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.account_balance, size: 18), SizedBox(width: 8), Text('Tarik Saldo ke Rekening')]),
+                              onPressed: () => _info(context, 'Permintaan tarik saldo Rp 18.450.000 ke rekening BRI dikirim'),
+                              child: const Text('Tarik Saldo ke Rekening'),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -260,18 +243,12 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Kambing Boer Jantan Unggul', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                                    Text('Calon Pembeli: Ibu Siti Maryam', style: Theme.of(context).textTheme.bodySmall),
-                                  ],
-                                ),
-                              ),
+                              Text('Kambing Boer Jantan Unggul', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text('Calon Pembeli: Ibu Siti Maryam', style: Theme.of(context).textTheme.bodySmall),
+                              const SizedBox(height: 8),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
@@ -304,13 +281,13 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: OutlinedButton(onPressed: () {}, child: const Text('Tolak')),
+                                child: OutlinedButton(onPressed: () => _info(context, 'Pesanan Kambing Boer ditolak'), child: const Text('Tolak')),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: ElevatedButton(
-                                  onPressed: () {},
-                                  child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.check_circle, size: 18), SizedBox(width: 6), Text('Terima Pesanan')]),
+                                  onPressed: () => _info(context, 'Pesanan Kambing Boer diterima'),
+                                  child: const Text('Terima Pesanan'),
                                 ),
                               ),
                             ],
@@ -353,9 +330,9 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                             width: double.infinity,
                             height: 48,
                             child: OutlinedButton.icon(
-                              onPressed: () {},
+                              onPressed: () => Navigator.pushNamed(context, AppRoutes.chat),
                               icon: const Icon(Icons.forum, size: 18, color: AppColors.primary),
-                              label: const Text('Tanya Mas Anton (Pendamping Desa)'),
+                              label: const Text('Tanya Mas Anton'),
                               style: OutlinedButton.styleFrom(foregroundColor: AppColors.onSurface, side: const BorderSide(color: AppColors.outlineVariant)),
                             ),
                           ),
@@ -386,7 +363,10 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                     icon: Icons.pets,
                     label: 'Listing',
                     isSelected: _currentIndex == 1,
-                    onTap: () => setState(() => _currentIndex = 1),
+                    onTap: () {
+                      setState(() => _currentIndex = 1);
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => const ListingManagerScreen()));
+                    },
                   ),
                   _NavItem(
                     icon: Icons.qr_code_scanner,
@@ -402,7 +382,7 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
                     icon: Icons.receipt_long,
                     label: 'Pesanan',
                     isSelected: _currentIndex == 3,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.pesanan),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FarmerOrdersScreen())),
                   ),
                   _NavItem(
                     icon: Icons.account_balance_wallet,
@@ -420,6 +400,10 @@ class _DashboardPeternakScreenState extends State<DashboardPeternakScreen> {
   }
 }
 
+void _info(BuildContext context, String pesan) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
+}
+
 class _Section extends StatelessWidget {
   final String title;
   final String? badge;
@@ -430,14 +414,12 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-            if (badgeValue != null)
-              Text(' • $badgeValue', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.onSurfaceVariant)),
-          ],
+        Expanded(
+          child: Text(
+            badgeValue == null ? title : '$title ($badgeValue)',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          ),
         ),
         if (badge != null)
           Container(
@@ -474,15 +456,11 @@ class _JadwalCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.wb_twilight, size: 18, color: AppColors.secondary),
-                  const SizedBox(width: 6),
-                  Text(slot, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.secondary, fontWeight: FontWeight.bold)),
-                ],
-              ),
+              const Icon(Icons.wb_twilight, size: 18, color: AppColors.secondary),
+              const SizedBox(width: 6),
+              Expanded(child: Text(slot, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.secondary, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(color: AppColors.surfaceContainer, borderRadius: BorderRadius.circular(6)),
@@ -535,12 +513,7 @@ class _JadwalCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!isSecondary)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
-                    child: const Text('Siapkan SKKH', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary)),
-                  ),
+                if (!isSecondary) const Text('Siapkan SKKH', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary)),
               ],
             ),
           ),
@@ -550,14 +523,14 @@ class _JadwalCard extends StatelessWidget {
             height: 44,
             child: isSecondary
                 ? OutlinedButton(
-                    onPressed: () {},
+                    onPressed: () => _info(context, '$nama: $metode $pembeli'),
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.onSurface, side: const BorderSide(color: AppColors.outlineVariant)),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.assignment, size: 16), const SizedBox(width: 6), Text(buttonText)]),
+                    child: Text(buttonText, textAlign: TextAlign.center),
                   )
                 : ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.scanVoucher),
                     style: ElevatedButton.styleFrom(backgroundColor: buttonColor, foregroundColor: buttonColor == AppColors.primaryContainer ? AppColors.onPrimaryContainer : AppColors.onSurface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.verified, size: 16), const SizedBox(width: 6), Text(buttonText)]),
+                    child: Text(buttonText, textAlign: TextAlign.center),
                   ),
           ),
         ],
@@ -577,11 +550,14 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isFab) {
-      return Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 12, spreadRadius: 2)]),
-        child: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 30),
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          child: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 30),
+        ),
       );
     }
     return GestureDetector(

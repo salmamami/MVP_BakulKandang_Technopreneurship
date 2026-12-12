@@ -1,3 +1,6 @@
+import 'package:bakul_kandang_app/core/auth/auth_service.dart';
+import 'package:bakul_kandang_app/core/auth/user_session.dart';
+import 'package:bakul_kandang_app/core/routes/app_routes.dart';
 import 'package:bakul_kandang_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -43,9 +46,9 @@ class AkunScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Pak Joko', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                      Text(UserSession.isPenjual ? 'H. Dedi Sutrisno' : 'Pak Joko', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
-                      Text('joko@example.com', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant)),
+                      Text(UserSession.userEmail ?? 'joko@example.com', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant)),
                       const SizedBox(height: 8),
                       Row(
                         children: [
@@ -55,7 +58,7 @@ class AkunScreen extends StatelessWidget {
                               color: AppColors.primary.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text('Pembeli', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                            child: Text(UserSession.isPenjual ? 'Penjual' : 'Pembeli', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary)),
                           ),
                         ],
                       ),
@@ -67,32 +70,43 @@ class AkunScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           // Menu items
-          _MenuItem(icon: Icons.person, label: 'Profil Saya', onTap: () {}),
-          _MenuItem(icon: Icons.location_on, label: 'Alamat Pengiriman', onTap: () {}),
-          _MenuItem(icon: Icons.payment, label: 'Metode Pembayaran', onTap: () {}),
-          _MenuItem(icon: Icons.notifications, label: 'Notifikasi', onTap: () {}),
-          _MenuItem(icon: Icons.help, label: 'Bantuan & Dukungan', onTap: () {}),
-          _MenuItem(icon: Icons.info, label: 'Tentang Aplikasi', onTap: () {}),
+          _MenuItem(icon: Icons.person, label: 'Profil Saya', onTap: () => _info(context, UserSession.userEmail ?? 'Belum masuk')),
+          _MenuItem(icon: Icons.location_on, label: 'Alamat Pengiriman', onTap: () => _info(context, 'Jl. Kaliurang KM 9.2, Ngaglik, Sleman')),
+          _MenuItem(icon: Icons.payment, label: 'Metode Pembayaran', onTap: () => _info(context, 'Virtual Account Mandiri, BCA, BRI, BNI')),
+          _MenuItem(icon: Icons.notifications, label: 'Notifikasi', onTap: () => _info(context, 'Belum ada notifikasi baru')),
+          _MenuItem(icon: Icons.help, label: 'Bantuan & Dukungan', onTap: () => Navigator.pushNamed(context, AppRoutes.chat)),
+          _MenuItem(icon: Icons.info, label: 'Tentang Aplikasi', onTap: () => _info(context, 'Bakul Kandang, pasar ternak dari kandang terpercaya')),
           const SizedBox(height: 24),
           // Logout
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.error.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.logout, color: AppColors.error, size: 20),
-                const SizedBox(width: 12),
-                Text('Keluar', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.error, fontWeight: FontWeight.bold)),
-              ],
+          InkWell(
+            onTap: () async {
+              await AuthService().logout();
+              if (context.mounted) Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+            },
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.error.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.logout, color: AppColors.error, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Keluar', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.error, fontWeight: FontWeight.bold)),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+void _info(BuildContext context, String pesan) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
 }
 
 class _MenuItem extends StatelessWidget {

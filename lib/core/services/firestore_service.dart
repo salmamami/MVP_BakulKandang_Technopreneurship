@@ -50,6 +50,7 @@ class FirestoreService {
   Future<String> saveOrder({
     required String pembeliId,
     required String listingId,
+    String? peternakId,
     required int jumlah,
     required String tanggalJadwal,
     required String slot,
@@ -60,6 +61,7 @@ class FirestoreService {
     final docRef = await _db.collection('orders').add({
       'pembeliId': pembeliId,
       'listingId': listingId,
+      'peternakId': peternakId,
       'jumlah': jumlah,
       'tanggalJadwal': tanggalJadwal,
       'slot': slot,
@@ -156,13 +158,52 @@ class FirestoreService {
     });
   }
 
+  // ===== ADMIN =====
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getAdminListings() {
+    return _db.collection('listings').orderBy('createdAt', descending: true).snapshots();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getAdminUsers() {
+    return _db.collection('users').orderBy('createdAt', descending: true).snapshots();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getAdminOrders() {
+    return _db.collection('orders').orderBy('createdAt', descending: true).snapshots();
+  }
+
+  Future<void> reviewListing(String id, bool approved) {
+    return _db.collection('listings').doc(id).set({
+      'verified': approved,
+      'adminStatus': approved ? 'approved' : 'rejected',
+      'reviewedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  Future<void> reviewUser(String id, bool approved) {
+    return _db.collection('users').doc(id).set({
+      'verified': approved,
+      'adminStatus': approved ? 'approved' : 'rejected',
+      'reviewedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
   // ===== LISTINGS BY PETERNAK =====
 
   /// Ambil semua listing milik peternak
-  Stream<QuerySnapshot> getListingsByPeternak(String peternakId) {
-    return _db
-        .collection('listings')
-        .where('peternakId', isEqualTo: peternakId)
-        .snapshots();
+  Stream<QuerySnapshot<Map<String, dynamic>>> getListingsByPeternak(String peternakId) {
+    return _db.collection('listings').where('peternakId', isEqualTo: peternakId).snapshots();
+  }
+
+  Future<void> deleteListing(String id) {
+    return _db.collection('listings').doc(id).delete();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getOrdersByPeternak(String peternakId) {
+    return _db.collection('orders').where('peternakId', isEqualTo: peternakId).snapshots();
+  }
+
+  Future<void> updateOrderStatus(String orderId, String status) {
+    return _db.collection('orders').doc(orderId).update({'status': status, 'updatedAt': FieldValue.serverTimestamp()});
   }
 }

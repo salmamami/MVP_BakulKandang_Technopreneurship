@@ -10,11 +10,30 @@ class ScanVoucherScreen extends StatefulWidget {
 }
 
 class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
+  final MobileScannerController _camera = MobileScannerController();
+  final TextEditingController _kodeController = TextEditingController();
   bool _flashOn = false;
   bool _showSuccess = false;
 
+  @override
+  void dispose() {
+    _camera.dispose();
+    _kodeController.dispose();
+    super.dispose();
+  }
+
   void _toggleFlash() {
+    _camera.toggleTorch();
     setState(() => _flashOn = !_flashOn);
+  }
+
+  void _verifikasiManual() {
+    if (_kodeController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Masukkan kode voucher dulu')));
+      return;
+    }
+    _openSuccess();
   }
 
   void _openSuccess() {
@@ -40,20 +59,17 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.help_outline, color: AppColors.onSurface),
-            onPressed: () {},
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Arahkan kamera ke QR di HP pembeli, atau ketik kode voucher'))),
           ),
         ],
       ),
       body: Stack(
         children: [
-          // Status strip
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              child: Container(
+          ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Status strip
+              Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
@@ -87,14 +103,13 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
                   ],
                 ),
               ),
-            ),
-          ),
+              const SizedBox(height: 16),
 
-          // Camera viewfinder
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
+              // Camera viewfinder
+              SizedBox(
+                height: 420,
+                child: Container(
+                  decoration: BoxDecoration(
                 color: const Color(0xFF2F312E),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
@@ -108,6 +123,7 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
               child: Stack(
                 children: [
                   MobileScanner(
+                    controller: _camera,
                     onDetect: (capture) {
                       final barcodes = capture.barcodes;
                       if (barcodes.isNotEmpty && barcodes.first.rawValue != null) {
@@ -182,27 +198,16 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
             ),
           ),
 
-          // Manual input
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(24),
-                  topRight: Radius.circular(24),
+              const SizedBox(height: 16),
+
+              // Manual input
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 16,
-                  ),
-                ],
-              ),
-              child: Column(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
@@ -223,12 +228,13 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
                       textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   TextField(
+                    controller: _kodeController,
                     decoration: InputDecoration(
                       hintText: 'Contoh: BK-ETW-9842-XP8',
                       prefixIcon: const Icon(Icons.vpn_key, size: 22),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.cancel, size: 20),
-                        onPressed: () {},
+                        onPressed: () => _kodeController.clear(),
                       ),
                       filled: true,
                       fillColor: AppColors.surfaceContainerLowest,
@@ -243,7 +249,7 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: _openSuccess,
+                      onPressed: _verifikasiManual,
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -256,22 +262,17 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
-
-          // Trust banner
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(16),
               ),
-              child: Row(
+              const SizedBox(height: 16),
+
+              // Trust banner
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
                 children: [
                   const Icon(Icons.gavel, size: 26, color: AppColors.secondary),
                   const SizedBox(width: 12),
@@ -289,12 +290,21 @@ class _ScanVoucherScreenState extends State<ScanVoucherScreen> {
                   ),
                 ],
               ),
-            ),
+              ),
+            ],
           ),
 
           // Success bottom sheet
           if (_showSuccess)
-            _SuccessBottomSheet(onClose: _closeSuccess),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.85,
+                child: _SuccessBottomSheet(onClose: _closeSuccess),
+              ),
+            ),
         ],
       ),
     );
@@ -556,7 +566,7 @@ class _SuccessBottomSheet extends StatelessWidget {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bukti BAST tersimpan'))),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -624,8 +634,8 @@ class _ReceiptRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
               style: Theme.of(context).textTheme.bodySmall

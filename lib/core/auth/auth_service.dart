@@ -6,6 +6,12 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  /// "yudi" -> "yudi@bakul.com", email lengkap dibiarkan.
+  static String normalizeEmail(String input) {
+    final value = input.trim();
+    return value.contains('@') ? value : '$value@bakul.com';
+  }
+
   /// Login dengan email dan password
   Future<UserCredential> login(String email, String password) async {
     return await _auth.signInWithEmailAndPassword(

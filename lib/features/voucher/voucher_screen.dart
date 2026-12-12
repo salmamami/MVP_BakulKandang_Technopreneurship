@@ -1,5 +1,7 @@
+import 'package:bakul_kandang_app/core/routes/app_routes.dart';
 import 'package:bakul_kandang_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class VoucherScreen extends StatelessWidget {
@@ -18,7 +20,7 @@ class VoucherScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Column(
+      body: ListView(
         children: [
           // Status banner
           Container(
@@ -136,7 +138,7 @@ class VoucherScreen extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.content_copy,
                                 color: AppColors.primary, size: 20),
-                            onPressed: () {},
+                            onPressed: () => _salin(context, 'BK-ETW-9842-XP8'),
                           ),
                         ],
                       ),
@@ -189,12 +191,12 @@ class VoucherScreen extends StatelessWidget {
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.copyWith(fontWeight: FontWeight.bold)),
                             const SizedBox(height: 8),
-                            Row(
-                              children: [
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: const [
                                 _VoucherChip(label: '48 kg'),
-                                const SizedBox(width: 6),
                                 _VoucherChip(label: 'Poel 2 (1,5 Thn)'),
-                                const SizedBox(width: 6),
                                 _VoucherChip(label: 'Jantan', color: AppColors.primary),
                               ],
                             ),
@@ -229,15 +231,11 @@ class VoucherScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Jadwal & Titik Penjemputan',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const Text('Kalibawang, Kulon Progo',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                  ],
-                ),
+                Text('Jadwal & Titik Penjemputan',
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 2),
+                const Text('Kalibawang, Kulon Progo',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -275,7 +273,7 @@ class VoucherScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () {},
+                        onPressed: () => _info(context, 'Kandang Menoreh Farm, Kalibawang, Kulon Progo'),
                         icon: const Icon(Icons.directions, size: 18),
                         label: const Text('Buka Peta'),
                       ),
@@ -283,7 +281,7 @@ class VoucherScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () {},
+                        onPressed: () => Navigator.pushNamed(context, AppRoutes.chat),
                         icon: const Icon(Icons.phone, size: 18),
                         label: const Text('Kontak Mitra'),
                       ),
@@ -331,11 +329,13 @@ class VoucherScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Total Nilai Lelang',
-                                style: Theme.of(context).textTheme.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.bold)),
+                            Expanded(
+                              child: Text('Total Nilai Lelang',
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.bold)),
+                            ),
+                            const SizedBox(width: 8),
                             Text('Rp 4.115.000',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
@@ -440,14 +440,14 @@ class VoucherScreen extends StatelessWidget {
               children: [
                 IconButton(
                   icon: const Icon(Icons.download, size: 22),
-                  onPressed: () {},
+                  onPressed: () => _info(context, 'Bukti voucher disimpan di perangkat ini'),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.pembayaranDp),
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -465,6 +465,15 @@ class VoucherScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+void _salin(BuildContext context, String teks) {
+  Clipboard.setData(ClipboardData(text: teks));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$teks disalin')));
+}
+
+void _info(BuildContext context, String pesan) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
 }
 
 class _VoucherChip extends StatelessWidget {
